@@ -1,0 +1,8 @@
+{
+  "advanced.description": "Behind the scenes: checkpoints, log switches and archiving, crash recovery, sizing undo to avoid ORA-01555, deadlocks and NOWAIT, selectivity and why an index is ignored.",
+  "advanced.title": "Advanced",
+  "beginner.description": "How you reach the database and how it comes to life: connecting, instance startup and your first query.",
+  "beginner.title": "Beginner",
+  "intermediate.description": "Changing data safely: undo, redo, dirty blocks, what COMMIT really does and how readers and writers never block each other, and row locks and blocking, and how an index finds one row and how to read a plan.",
+  "intermediate.title": "Intermediate"
+}

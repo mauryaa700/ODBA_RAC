@@ -1,0 +1,8 @@
+{
+  "advanced.description": "पर्दे के पीछे: checkpoints, log switches और archiving, crash recovery, ORA-01555 से बचने के लिए undo का आकार, deadlocks और NOWAIT, selectivity और index क्यों नज़रअंदाज़ होता है।",
+  "advanced.title": "उन्नत",
+  "beginner.description": "आप database तक कैसे पहुँचते हैं और वह कैसे जीवित होता है: connecting, instance startup और आपकी पहली query।",
+  "beginner.title": "शुरुआती",
+  "intermediate.description": "Data को सुरक्षित तरीके से बदलना: undo, redo, dirty blocks, COMMIT असल में क्या करता है और readers और writers एक-दूसरे को कभी block क्यों नहीं करते, row locks और blocking, और index एक row कैसे ढूँढता है और plan कैसे पढ़ें।",
+  "intermediate.title": "मध्यम"
+}
