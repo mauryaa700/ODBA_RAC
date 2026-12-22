@@ -7,6 +7,7 @@ import { BloatLab } from './BloatLab'
 import { MvccLab } from './MvccLab'
 import { WraparoundLab } from './WraparoundLab'
 import { LockLab } from './LockLab'
+import { WalLab } from './WalLab'
 import { UI } from '../../modules/postgres/data/ui'
 
 /** Each lab id maps to its screen. Texts come from the module's data files. */
@@ -15,6 +16,7 @@ const LAB_SCREENS: Record<string, () => React.JSX.Element> = {
   bloat: BloatLab,
   wraparound: WraparoundLab,
   locks: LockLab,
+  wal: WalLab,
 }
 
 /** The Labs page: a card per lab, or the open lab (#/postgres/labs/<id>). */

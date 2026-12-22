@@ -11,6 +11,7 @@ import { bloatInfo } from './data/labs/bloat'
 import { mvccInfo } from './data/labs/mvcc'
 import { wrapInfo } from './data/labs/wraparound'
 import { lockInfo } from './data/labs/locks'
+import { walInfo } from './data/labs/wal'
 import { classifySql, PLAYGROUND_EXAMPLES } from './sqlParser'
 
 const quizCount = Object.values(quizzes).reduce((n, q) => n + q.length, 0)
@@ -22,7 +23,7 @@ export const postgresModule: ModulePack = {
   shortName: 'PostgreSQL',
   hashPrefix: '/postgres',
   pages: ['explorer', 'labs', 'learning-path', 'glossary'],
-  labs: [mvccInfo, bloatInfo, wrapInfo, lockInfo],
+  labs: [mvccInfo, bloatInfo, wrapInfo, lockInfo, walInfo],
 
   components,
   componentById,
@@ -166,7 +167,7 @@ export const postgresModule: ModulePack = {
     learningPathIntro:
       'Nine levels, from the foundation to troubleshooting. A walkthrough is mastered when you have played it to the end and scored at least 4 out of 5 in its quiz. Levels marked "coming" arrive in later releases. Your progress is saved in this browser.',
     labsIntro:
-      'Hands-on simulators. Run statements yourself and watch what PostgreSQL does underneath: row versions, snapshots, waits, dead rows and autovacuum. Each lab has challenges to solve and shows the catalog views a DBA would query.',
+      'Hands-on simulators. Run statements yourself and watch what PostgreSQL does underneath: row versions, snapshots, dead rows, autovacuum, freezing, locks and WAL. Each lab has challenges to solve and shows the catalog views a DBA would query.',
     playgroundIntro: 'Type a statement (SELECT, INSERT, UPDATE, DELETE, COMMIT, VACUUM, CHECKPOINT) or a psql or pg_ctl command, and watch PostgreSQL run it.',
     playgroundPlaceholder: 'SELECT * FROM orders WHERE order_id = 42;',
     playgroundResultNote: 'The animation uses the example orders table; your statement follows the same path.',

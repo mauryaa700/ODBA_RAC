@@ -16,7 +16,7 @@ export const learningPath: LearningLevel[] = [
   },
   { id: 'mvcc', title: 'MVCC & Vacuum', description: 'Row versions, snapshots, isolation levels, bloat, VACUUM and freezing.', scenarioIds: ['pg-vacuum'], labIds: ['mvcc', 'bloat', 'wraparound'] },
   { id: 'locking', title: 'Locking', description: 'Row locks in tuple headers, the eight table lock modes, lock queues and deadlocks.', scenarioIds: [], labIds: ['locks'] },
-  { id: 'wal', title: 'WAL & Recovery', description: 'LSNs, checkpoints, full-page writes and crash recovery without an undo phase.', scenarioIds: ['pg-checkpoint', 'pg-recovery'], comingSoon: 'Next: the WAL Lab.' },
+  { id: 'wal', title: 'WAL & Recovery', description: 'LSNs, checkpoints, full-page writes and crash recovery without an undo phase.', scenarioIds: ['pg-checkpoint', 'pg-recovery'], labIds: ['wal'] },
   { id: 'replication', title: 'Replication & HA', description: 'Streaming replication, replication slots, hot standby and logical replication.', scenarioIds: ['pg-replication'] },
   { id: 'backup', title: 'Backup', description: 'Base backups, WAL archiving and point-in-time recovery.', scenarioIds: [], comingSoon: 'Planned for a later release.' },
   { id: 'planner', title: 'Planner', description: 'Statistics, costs, EXPLAIN (ANALYZE, BUFFERS) and why plans go wrong.', scenarioIds: [], comingSoon: 'Planned for a later release.' },
