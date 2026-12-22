@@ -31,7 +31,8 @@ export function ThemeSwitcher() {
             className={`flex h-7 items-center gap-1 rounded px-1.5 text-xs transition ${theme === value ? 'bg-sky-500/25 text-sky-100' : 'text-slate-300 hover:bg-white/10'}`}
           >
             <Icon className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">{tr(key)}</span>
+            <span className="hidden 2xl:inline">{tr(key)}</span>
+            <span className="sr-only 2xl:hidden">{tr(key)}</span>
           </button>
         ))}
       </div>
@@ -43,8 +44,8 @@ export function ThemeSwitcher() {
         className={`flex h-8 items-center gap-1 rounded-md border px-2 text-xs transition ${reducedOn ? 'border-sky-400/50 bg-sky-500/20 text-sky-100' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/15'}`}
       >
         <MotionIcon className="h-3.5 w-3.5" />
-        <span className="hidden xl:inline">{tr('settings.reducedMotion')}</span>
-        <span className="sr-only xl:hidden">{tr('settings.reducedMotion')}</span>
+        <span className="hidden 2xl:inline">{tr('settings.reducedMotion')}</span>
+        <span className="sr-only 2xl:hidden">{tr('settings.reducedMotion')}</span>
       </button>
     </div>
   )

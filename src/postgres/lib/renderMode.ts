@@ -53,6 +53,5 @@ export function detectRenderMode(): { mode: RenderMode; reason: string | null } 
   return { mode: '3d', reason: null }
 }
 
-export function prefersReducedMotion(): boolean {
-  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-}
+/** The app's "Reduced motion" setting (which also follows the OS preference). */
+export { prefersReducedMotion } from '../../store/settingsStore'

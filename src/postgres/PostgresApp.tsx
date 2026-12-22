@@ -20,6 +20,7 @@ const Scene = lazy(() => import('./components/3d/Scene'))
 const Diagram2D = lazy(() => import('./components/2d/Diagram2D'))
 const LearningPathPage = lazy(() => import('./components/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage })))
 const GlossaryPage = lazy(() => import('./components/pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })))
+const ComparePage = lazy(() => import('./components/pages/ComparePage').then((m) => ({ default: m.ComparePage })))
 const TroubleshootPage = lazy(() => import('./components/cases/TroubleshootPage').then((m) => ({ default: m.TroubleshootPage })))
 const LabsPage = lazy(() => import('./components/labs/LabsPage').then((m) => ({ default: m.LabsPage })))
 const PageInspector = lazy(() => import('./components/ui/PageInspector').then((m) => ({ default: m.PageInspector })))
@@ -51,6 +52,7 @@ export default function PostgresApp() {
         {view === 'glossary' && <GlossaryPage />}
         {view === 'labs' && <LabsPage />}
         {view === 'troubleshoot' && <TroubleshootPage />}
+        {view === 'compare' && <ComparePage />}
       </Suspense>
       {/* The explorer stays mounted (hidden) on other pages so the 3D scene isn't rebuilt. */}
       <div

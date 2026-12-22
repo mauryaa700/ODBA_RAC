@@ -12,6 +12,7 @@ const NAV: { view: View; label: string }[] = [
   { view: 'learning-path', label: UI.topBar.learningPath },
   { view: 'labs', label: UI.topBar.labs },
   { view: 'troubleshoot', label: UI.topBar.troubleshoot },
+  { view: 'compare', label: UI.topBar.compare },
   { view: 'glossary', label: UI.topBar.glossary },
 ]
 

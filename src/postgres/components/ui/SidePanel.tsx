@@ -1,3 +1,4 @@
+import { GlossaryText } from './GlossaryText'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getModule } from '../../modules/active'
 import { useModule } from '../../modules/useModule'
@@ -138,7 +139,7 @@ function StepCard({ scenario, step, index, total }: { scenario: Scenario; step: 
         {step.since && <VersionBadge tag={step.since} />}
       </div>
       <h2 className="text-base font-semibold leading-snug text-white">{step.title}</h2>
-      <p className="text-sm leading-relaxed text-slate-200">{step.explanation}</p>
+      <p className="text-sm leading-relaxed text-slate-200"><GlossaryText text={step.explanation} /></p>
       {step.notes && step.notes.length > 0 && (
         <ul className="space-y-1 text-xs text-slate-300">
           {step.notes.map((n) => (
@@ -265,12 +266,12 @@ function ComponentDetails({ component }: { component: OracleComponent }) {
 
       {component.plain && (
         <Section title={UI.panel.plain}>
-          <p className="text-sm leading-relaxed text-slate-100">{component.plain}</p>
+          <p className="text-sm leading-relaxed text-slate-100"><GlossaryText text={component.plain} /></p>
         </Section>
       )}
 
       <Section title={component.plain ? UI.panel.how : UI.panel.purpose}>
-        <p className="text-sm leading-relaxed text-slate-200">{component.description}</p>
+        <p className="text-sm leading-relaxed text-slate-200"><GlossaryText text={component.description} /></p>
       </Section>
 
       {component.drillDown === 'page' && (

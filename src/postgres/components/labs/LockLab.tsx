@@ -247,7 +247,7 @@ export function LockLab() {
     .map((e, i) => ({ key: `${st.log.length}-${i}`, when: `#${st.log.length - i}`, text: lockLogLine(e), tone: e.kind === 'deadlock' ? ('bad' as const) : e.kind === 'lockWait' ? ('warn' as const) : undefined }))
 
   return (
-    <LabShell
+    <LabShell quizId="locks"
       title={lockInfo.title}
       intro={lockIntro}
       oracle={lockOracle}

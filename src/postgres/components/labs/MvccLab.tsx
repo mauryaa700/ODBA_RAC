@@ -236,7 +236,7 @@ export function MvccLab() {
   const xids = useMemo(() => Object.entries(st.xact).sort(([a], [b]) => Number(a) - Number(b)), [st.xact])
 
   return (
-    <LabShell
+    <LabShell quizId="mvcc"
       title={mvccInfo.title}
       intro={mvccIntro}
       oracle={mvccOracle}
