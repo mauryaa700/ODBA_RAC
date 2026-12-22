@@ -88,9 +88,9 @@ function AgeMeter({ s }: { s: WrapState }) {
         <g key={m.label}>
           <line x1={x(m.v)} x2={x(m.v)} y1={m.up ? 18 : 30} y2={m.up ? 52 : 64} className="stroke-slate-300" strokeWidth={1.5} />
           <text
-            x={x(m.v) + (m.v > XID_HALF * 0.8 ? -4 : 4)}
+            x={x(m.v) + (m.v > XID_HALF * 0.6 ? -4 : 4)}
             y={m.up ? 14 : 76}
-            textAnchor={m.v > XID_HALF * 0.8 ? 'end' : 'start'}
+            textAnchor={m.v > XID_HALF * 0.6 ? 'end' : 'start'}
             className="fill-slate-300 text-[11px]"
             style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,0.6)', strokeWidth: 3 }}
           >

@@ -10,6 +10,7 @@ import { optionsUsedBy, resolveSteps, scenarioById, scenarios } from './data/sce
 import { bloatInfo } from './data/labs/bloat'
 import { mvccInfo } from './data/labs/mvcc'
 import { wrapInfo } from './data/labs/wraparound'
+import { lockInfo } from './data/labs/locks'
 import { classifySql, PLAYGROUND_EXAMPLES } from './sqlParser'
 
 const quizCount = Object.values(quizzes).reduce((n, q) => n + q.length, 0)
@@ -21,7 +22,7 @@ export const postgresModule: ModulePack = {
   shortName: 'PostgreSQL',
   hashPrefix: '/postgres',
   pages: ['explorer', 'labs', 'learning-path', 'glossary'],
-  labs: [mvccInfo, bloatInfo, wrapInfo],
+  labs: [mvccInfo, bloatInfo, wrapInfo, lockInfo],
 
   components,
   componentById,
