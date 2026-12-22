@@ -31,7 +31,7 @@ import {
 } from '../../sim/bloat'
 import { Toggle } from '../ui/Toggle'
 import { VersionBadge } from '../ui/VersionBadge'
-import { ChallengeList, LabShell, MonitorTable, Panel } from './LabShell'
+import { ChallengeList, LabShell, MonitorTable, Panel, Stat, roundedTop } from './LabShell'
 import { UI } from '../../modules/postgres/data/ui'
 
 /** Validated on the dark surface (dataviz validator: all checks pass). */
@@ -182,21 +182,6 @@ function HistoryChart({ s }: { s: BloatState }) {
           </div>
         </div>
       )}
-    </div>
-  )
-}
-
-function roundedTop(x: number, y: number, w: number, h: number) {
-  const r = Math.min(4, w / 2, h)
-  return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-lg border border-white/10 bg-black/20 p-3">
-      <div className="text-[11px] uppercase tracking-wider text-slate-400">{label}</div>
-      <div className="mt-0.5 font-mono text-xl font-semibold text-white">{value}</div>
-      {sub && <div className="text-[11px] text-slate-400">{sub}</div>}
     </div>
   )
 }

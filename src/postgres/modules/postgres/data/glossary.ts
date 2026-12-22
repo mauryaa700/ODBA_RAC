@@ -18,7 +18,7 @@ export const glossary: GlossaryTerm[] = [
   { term: 'maintenance_work_mem', category: 'Memory', componentId: 'maintenanceWorkMem', definition: 'Memory for VACUUM, CREATE INDEX and similar maintenance operations.' },
   { term: 'temp_buffers', category: 'Memory', componentId: 'tempBuffers', definition: 'Per-session cache for temporary tables.' },
   { term: 'WAL (write-ahead log)', aka: ['xlog'], category: 'WAL', componentId: 'walBuffers', oracle: 'Redo', definition: 'The log of every change. A change is logged before the data page is written, so committed work survives a crash. PostgreSQL has no undo log.' },
-  { term: 'LSN (log sequence number)', category: 'WAL', componentId: 'walBuffers', oracle: 'SCN / redo byte address (RBA)', definition: 'A position in the WAL stream, shown as two hex numbers like 0/3000148.' },
+  { term: 'LSN (log sequence number)', category: 'WAL', componentId: 'walBuffers', oracle: 'SCN / redo byte address (RBA)', definition: 'A position in the WAL stream, shown as two hex numbers like 0/03000148.' },
   { term: 'WAL segment', category: 'WAL', componentId: 'walFiles', oracle: 'Online redo log file', definition: 'One file of the WAL stream in pg_wal, 16 MB by default, named by timeline and position.' },
   { term: 'Checkpoint', category: 'WAL', componentId: 'checkpointer', oracle: 'Checkpoint (CKPT + DBWn)', definition: 'Writing all dirty pages to disk and recording a REDO point from which crash recovery can start.' },
   { term: 'XID (transaction ID)', category: 'MVCC', componentId: 'xactBuffers', oracle: 'Transaction ID (XIDUSN.XIDSLOT.XIDSQN)', definition: 'A 32-bit number given to each transaction that writes. Stored in tuple headers as xmin and xmax.' },
