@@ -143,6 +143,12 @@ function useRouteSync() {
     if (want !== window.location.hash.replace(/^#/, '')) navigate(want)
   }, [view, labId])
 
+  // The section's own colour theme (see html.pg-theme in index.css).
+  useEffect(() => {
+    document.documentElement.classList.add('pg-theme')
+    return () => document.documentElement.classList.remove('pg-theme')
+  }, [])
+
   useEffect(() => {
     const before = document.title
     document.title = getModule().title
