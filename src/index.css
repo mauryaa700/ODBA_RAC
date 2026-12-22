@@ -119,6 +119,8 @@ html[lang='hi'] body, html[lang='mr'] body, html[lang='ta'] body, html[lang='te'
 svg [role='button']:focus-visible { outline: none; }
 svg [role='button']:focus-visible > :first-child { stroke: #fde047; stroke-width: 3; }
 html.light svg [role='button']:focus-visible > :first-child { stroke: #b45309; }
+/* 2D diagram labels draw a dark halo for dark backgrounds; in light mode the halo must be light. */
+html.light svg text[style*='paint-order'] { stroke: var(--oae-bg) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .oae-pulse, .oae-flash, .animate-ping, .animate-pulse { animation: none !important; }
@@ -347,4 +349,45 @@ html.light {
   --color-lime-800: oklch(93.8% 0.127 124.321);
   --color-lime-900: oklch(96.7% 0.067 122.328);
   --color-lime-950: oklch(98.6% 0.031 120.757);
+}
+
+/* PostgreSQL section theme (html.pg-theme is set while #/postgres is open): its own teal accent and
+ * background, so the two products look different at a glance. The sky-* classes become teal. */
+html.pg-theme {
+  --oae-surface: #081a1f;
+  --oae-surface-2: #0d262c;
+  --oae-surface-3: #041014;
+  --oae-border: #1f4a4f;
+  --oae-accent: #2dd4bf;
+  --oae-app-bg: radial-gradient(ellipse at top, #0f3a40 0%, #071a20 45%, #03090c 100%);
+  --color-sky-50: oklch(98.4% 0.014 180.72);
+  --color-sky-100: oklch(95.3% 0.051 180.801);
+  --color-sky-200: oklch(91% 0.096 180.426);
+  --color-sky-300: oklch(85.5% 0.138 181.071);
+  --color-sky-400: oklch(77.7% 0.152 181.912);
+  --color-sky-500: oklch(70.4% 0.14 182.503);
+  --color-sky-600: oklch(60% 0.118 184.704);
+  --color-sky-700: oklch(51.1% 0.096 186.391);
+  --color-sky-800: oklch(43.7% 0.078 188.216);
+  --color-sky-900: oklch(38.6% 0.063 188.416);
+  --color-sky-950: oklch(27.7% 0.046 192.524);
+}
+html.light.pg-theme {
+  --oae-surface: #ffffff;
+  --oae-surface-2: #eef8f6;
+  --oae-surface-3: #ddefeb;
+  --oae-border: #b7d9d3;
+  --oae-accent: #0f766e;
+  --oae-app-bg: radial-gradient(ellipse at top, #ffffff 0%, #e8f6f3 50%, #d2ebe6 100%);
+  --color-sky-50: oklch(27.7% 0.046 192.524);
+  --color-sky-100: oklch(38.6% 0.063 188.416);
+  --color-sky-200: oklch(43.7% 0.078 188.216);
+  --color-sky-300: oklch(43.7% 0.078 188.216);
+  --color-sky-400: oklch(51.1% 0.096 186.391);
+  --color-sky-500: oklch(51.1% 0.096 186.391);
+  --color-sky-600: oklch(51.1% 0.096 186.391);
+  --color-sky-700: oklch(43.7% 0.078 188.216);
+  --color-sky-800: oklch(91% 0.096 180.426);
+  --color-sky-900: oklch(95.3% 0.051 180.801);
+  --color-sky-950: oklch(98.4% 0.014 180.72);
 }

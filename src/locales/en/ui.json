@@ -1295,7 +1295,12 @@
     "nextStep": "Next step (→)",
     "reset": "Reset",
     "resetScenario": "Reset scenario",
-    "speed": "Speed"
+    "speed": "Speed",
+    "postgres": "PostgreSQL",
+    "oracleSection": "Oracle",
+    "postgresExplorer": "PostgreSQL Architecture Explorer",
+    "postgresExplorerGoToThe": "PostgreSQL Architecture Explorer, go to the PostgreSQL home page",
+    "product": "Product"
   },
   "app": {
     "skipToStepDetails": "Skip to step details"

@@ -1295,7 +1295,12 @@
     "nextStep": "अगला step (→)",
     "reset": "रीसेट",
     "resetScenario": "Scenario रीसेट करें",
-    "speed": "गति"
+    "speed": "गति",
+    "postgres": "PostgreSQL",
+    "oracleSection": "Oracle",
+    "postgresExplorer": "PostgreSQL Architecture Explorer",
+    "postgresExplorerGoToThe": "PostgreSQL Architecture Explorer, PostgreSQL होम पेज पर जाएँ",
+    "product": "प्रोडक्ट"
   },
   "app": {
     "skipToStepDetails": "Step details पर जाएँ"

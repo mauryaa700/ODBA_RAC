@@ -211,7 +211,7 @@ const newRacSandbox = () => replayRac(createRacState({ nodes: 2, workload: 'own'
 
 type StepsState = Pick<ExplorerState, 'scenarioId' | 'options' | 'undoLab'>
 
-export type View = 'home' | 'explorer' | 'lab' | 'troubleshoot' | 'dataguard' | 'rac' | 'learning-path' | 'compare' | 'glossary'
+export type View = 'home' | 'explorer' | 'lab' | 'troubleshoot' | 'dataguard' | 'rac' | 'postgres' | 'learning-path' | 'compare' | 'glossary'
 
 let nonce = 0
 const nextNonce = () => ++nonce
