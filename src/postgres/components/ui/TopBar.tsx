@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { PG_HEADER_SLOT } from '../../../components/ui/TopBar'
 import { useModule } from '../../modules/useModule'
 import { useExplorerStore } from '../../store/useExplorerStore'
 import type { View } from '../../store/useExplorerStore'
@@ -14,7 +17,7 @@ const NAV: { view: View; label: string }[] = [
 const btn =
   'flex h-8 items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 text-xs font-medium text-slate-200 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40'
 
-/** The PostgreSQL section's own bar, under the app's top bar: its pages and the scenario player. */
+/** The PostgreSQL section's pages and walkthrough player, shown inside the app's top bar. */
 export function PgTopBar() {
   const scenarioId = useExplorerStore((s) => s.scenarioId)
   const isPlaying = useExplorerStore((s) => s.isPlaying)
@@ -23,19 +26,13 @@ export function PgTopBar() {
   const view = useExplorerStore((s) => s.view)
   const { setScenario, play, pause, prev, next, reset, setSpeed, goToStep, setView, openLab } = useExplorerStore.getState()
   const { pages, scenarios } = useModule()
+  // The app's top bar renders an empty slot while the PostgreSQL section is open.
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => setSlot(document.getElementById(PG_HEADER_SLOT)), [])
 
-  return (
-    <header className="z-10 flex flex-wrap items-center gap-3 border-b border-sky-400/25 bg-sky-500/[0.06] px-4 py-1.5 backdrop-blur">
-      <button
-        type="button"
-        onClick={() => setView('home')}
-        className="flex items-center gap-2 rounded-md text-left"
-        aria-label={UI.topBar.homeAria}
-      >
-        <img src="./favicon-postgres.svg" alt="" width={22} height={22} className="h-5.5 w-5.5" />
-        <span className="text-xs font-bold tracking-wide whitespace-nowrap text-white">{UI.topBar.title}</span>
-      </button>
-
+  if (!slot) return null
+  return createPortal(
+    <>
       <nav className="scroll-thin flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03] p-0.5" aria-label={UI.topBar.pagesAria}>
         {NAV.filter((n) => pages.includes(n.view as (typeof pages)[number])).map((n) => (
           <button
@@ -98,6 +95,7 @@ export function PgTopBar() {
 
         </>
       )}
-    </header>
+    </>,
+    slot,
   )
 }
