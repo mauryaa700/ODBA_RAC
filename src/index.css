@@ -119,6 +119,8 @@ html[lang='hi'] body, html[lang='mr'] body, html[lang='ta'] body, html[lang='te'
 svg [role='button']:focus-visible { outline: none; }
 svg [role='button']:focus-visible > :first-child { stroke: #fde047; stroke-width: 3; }
 html.light svg [role='button']:focus-visible > :first-child { stroke: #b45309; }
+/* 2D diagram labels draw a dark halo for dark backgrounds; in light mode the halo must be light. */
+html.light svg text[style*='paint-order'] { stroke: var(--oae-bg) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .oae-pulse, .oae-flash, .animate-ping, .animate-pulse { animation: none !important; }

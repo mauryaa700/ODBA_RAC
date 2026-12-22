@@ -11,6 +11,7 @@ const RacPage = lazy(() => import('../pages/RacPage').then((m) => ({ default: m.
 const RacCases = lazy(() => import('../pages/RacPage').then((m) => ({ default: m.RacCases })))
 const TroubleshootLibrary = lazy(() => import('../pages/TroubleshootLibrary').then((m) => ({ default: m.TroubleshootLibrary })))
 const TroubleshootCase = lazy(() => import('../pages/TroubleshootCase').then((m) => ({ default: m.TroubleshootCase })))
+const PostgresApp = lazy(() => import('../postgres/PostgresApp'))
 const LearningPathPage = lazy(() => import('../components/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage })))
 const ComparePage = lazy(() => import('../components/pages/ComparePage').then((m) => ({ default: m.ComparePage })))
 const GlossaryPage = lazy(() => import('../components/pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })))
@@ -26,6 +27,8 @@ const GlossaryPage = lazy(() => import('../components/pages/GlossaryPage').then(
  *   /troubleshoot/:caseId   one case                          (scene mode "troubleshoot")
  *   /dataguard | /dataguard/sandbox | /dataguard/maa | /dataguard/cases[/:caseId]   Data Guard tab
  *   /rac | /rac/sandbox | /rac/cases[/:caseId]                     RAC tab
+ *   /postgres | /postgres/explorer | /postgres/labs[/:labId] | /postgres/learning-path | /postgres/glossary
+ *                           PostgreSQL section (own store and scene, see src/postgres)
  *   /learning-path, /compare, /glossary
  */
 export function AppRoutes() {
@@ -50,6 +53,7 @@ export function AppRoutes() {
           <Route path="/rac/sandbox" element={<RacPage sub="sandbox" />} />
           <Route path="/rac/cases" element={<RacCases />} />
           <Route path="/rac/cases/:caseId" element={<TroubleshootCase />} />
+          <Route path="/postgres/*" element={<PostgresApp />} />
           <Route path="/learning-path" element={<LearningPathPage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
@@ -67,6 +71,7 @@ export const VIEW_PATH: Record<View, string> = {
   troubleshoot: '/troubleshoot',
   dataguard: '/dataguard',
   rac: '/rac',
+  postgres: '/postgres',
   'learning-path': '/learning-path',
   compare: '/compare',
   glossary: '/glossary',
@@ -78,6 +83,7 @@ export function viewForPath(path: string): View {
   if (path.startsWith('/troubleshoot')) return 'troubleshoot'
   if (path.startsWith('/dataguard')) return 'dataguard'
   if (path.startsWith('/rac')) return 'rac'
+  if (path.startsWith('/postgres')) return 'postgres'
   if (path.startsWith('/learning-path')) return 'learning-path'
   if (path.startsWith('/compare')) return 'compare'
   if (path.startsWith('/glossary')) return 'glossary'

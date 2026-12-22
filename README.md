@@ -473,6 +473,26 @@ teaching (the 30 s misscount is compressed in the animations). Files: `src/data/
 `src/components/ui/RacHud.tsx`, `src/components/ui/RacSandboxPanel.tsx`, `src/components/ui/RacStepExtras.tsx`,
 `src/pages/RacPage.tsx`, `src/data/sqlSelect.ts` (the shared SELECT parser).
 
+## PostgreSQL tab
+
+`#/postgres` is a self-contained PostgreSQL 19 section for DBAs, many of them coming from Oracle. It lives in
+`src/postgres/` with its own store, 3D scene and pages, and shares the app's router, top bar and theme
+(scene lights, fog and light-mode tuning come from `components/3d/SceneTheme`).
+
+| Route | What it shows |
+| --- | --- |
+| `/postgres` | Landing page over the PostgreSQL 3D scene |
+| `/postgres/explorer` | 11 walkthroughs: connect, startup, SELECT, INSERT, UPDATE (HOT and non-HOT), DELETE, COMMIT, checkpoint, crash recovery, streaming replication, VACUUM; an 8 KB page and tuple-header inspector; quizzes |
+| `/postgres/labs/mvcc` | MVCC Lab: two psql sessions, every row version with xmin/xmax and why each session sees it, waits, EvalPlanQual, serialization failures |
+| `/postgres/labs/bloat` | Bloat & Vacuum Lab: autovacuum threshold tuning, a held-back xmin horizon, VACUUM / VACUUM FULL / REPACK (PG 19) |
+| `/postgres/learning-path`, `/postgres/glossary` | Nine-level learning path and an 80-term glossary with Oracle equivalents |
+
+- **Content:** all text is in `src/postgres/modules/postgres/data/` (interface strings in `data/ui.ts`). It is
+  English only for now, so the tab does not change with the language switcher yet.
+- **Logic:** the lab engines in `src/postgres/sim/` are pure code with no text; tests in `*.test.ts` next to them,
+  plus a data cross-check in `modules/postgres/data.test.ts`.
+- Every screen has a "Coming from Oracle?" panel, and version-specific features carry a PG version badge.
+
 ## Landing page, mobile and accessibility
 
 - **Landing page** (no `#` in the URL): the full 3D architecture rotates slowly behind the headline.

@@ -1,0 +1,222 @@
+import type { Scenario } from '../../../../types'
+import { CAM } from './camera'
+
+/**
+ * Walkthrough 11: autovacuum cleans orders. Branch: option `oldSnapshot`
+ * (an idle-in-transaction session holds back the xmin horizon, so nothing can be removed).
+ */
+export const vacuumScenario: Scenario = {
+  id: 'pg-vacuum',
+  title: 'VACUUM: removing dead tuples',
+  summary:
+    'Autovacuum notices that orders has too many dead rows and cleans it: it checks which dead tuples nobody can see any more, prunes page 7, removes the index entries, frees the line pointers and marks the page all-visible. Turn on the switch to see one forgotten open transaction stop all of it.',
+  sqlExample: "-- autovacuum does this on its own; by hand it would be:\nVACUUM (VERBOSE) orders;",
+  initialState: {
+    buffers: { shared: 'present' },
+    pages: { relHeap: 'p7-before-vacuum' },
+    counters: { deadTuples: '12,480' },
+  },
+  oracle: {
+    oracle: 'Undo retention and automatic undo management; segment shrink',
+    postgres: 'VACUUM removes old row versions from the table itself',
+    explanation:
+      'In Oracle, old row versions live in undo and expire on their own. In PostgreSQL they live in the table, so something must remove them: VACUUM. It is ordinary, always-on maintenance, run by autovacuum. When it falls behind, tables and indexes bloat.',
+    gotchas: [
+      'Plain VACUUM does not shrink the file (except empty pages at the very end). It makes space reusable inside the table.',
+      'Never turn autovacuum off. Tune it per table instead.',
+    ],
+  },
+  steps: [
+    {
+      id: 'v-launcher',
+      title: 'The autovacuum launcher starts a worker',
+      caption: 'Every autovacuum_naptime (1 min) the launcher picks a database and starts a worker.',
+      explanation:
+        'The autovacuum launcher spreads its attention over the databases, so that each one is visited about once per autovacuum_naptime. For appdb, it asks the postmaster to start an autovacuum worker. At most autovacuum_max_workers workers (3 by default) run at the same time.',
+      notes: ['PG 18 lets you raise autovacuum_max_workers up to autovacuum_worker_slots without a restart.'],
+      dba: [{ title: 'Running autovacuum workers', sql: "SELECT pid, query_start, query FROM pg_stat_activity WHERE backend_type = 'autovacuum worker';", views: ['pg_stat_activity'] }],
+      highlight: ['autovacLauncher', 'autovacWorker'],
+      packetPath: ['autovacLauncher', 'autovacWorker'],
+      packetLabel: 'start worker for appdb',
+      packetColor: '#fdba74',
+      cameraTarget: CAM.autovac,
+    },
+    {
+      id: 'v-choose',
+      title: 'Is orders over its threshold?',
+      caption: '12,480 dead rows > 50 + 0.2 × 50,000 = 10,050. Vacuum it.',
+      explanation:
+        'The worker reads the statistics of every table in appdb. orders has about 50,000 rows and 12,480 dead ones. Its threshold is autovacuum_vacuum_threshold + autovacuum_vacuum_scale_factor × reltuples = 50 + 0.2 × 50,000 = 10,050. It is over, so the worker vacuums it. It takes a SHARE UPDATE EXCLUSIVE lock: reads and writes continue, but DDL and a second VACUUM on the table have to wait.',
+      notes: [
+        'PG 18 adds autovacuum_vacuum_max_threshold (100 million by default), so huge tables are not left until 20% of them is dead.',
+        'PG 19 adds pg_stat_autovacuum_scores, which shows how urgent each table is for autovacuum.',
+        'Inserts also trigger it, through autovacuum_vacuum_insert_threshold and scale factor (PG 13+).',
+      ],
+      whyItMatters: 'On big tables the default 20% is far too late. Lower the scale factor per table: ALTER TABLE orders SET (autovacuum_vacuum_scale_factor = 0.02).',
+      dba: [
+        { title: 'Tables with the most dead rows', sql: 'SELECT relname, n_live_tup, n_dead_tup, last_autovacuum, autovacuum_count\n  FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;', views: ['pg_stat_user_tables'] },
+        { title: 'Autovacuum priority (PG 19)', sql: 'SELECT * FROM pg_stat_autovacuum_scores ORDER BY 1 DESC LIMIT 10;', since: { since: 19 }, views: ['pg_stat_autovacuum_scores'] },
+      ],
+      verify: 'pg_stat_autovacuum_scores column names, to replace ORDER BY 1 with a named score column',
+      highlight: ['autovacWorker', 'lockTable'],
+      packetPath: ['autovacWorker', 'lockTable'],
+      packetLabel: 'ShareUpdateExclusiveLock',
+      packetColor: '#8cc2ff',
+      cameraTarget: CAM.autovac,
+    },
+    {
+      id: 'v-horizon',
+      title: 'Which dead rows can go? The xmin horizon',
+      caption: 'The oldest snapshot still running decides. Here everything older than 763 is removable.',
+      explanation:
+        'A dead tuple can only be removed when no running transaction could still see it. The worker computes the xmin horizon: the oldest xmin among all running transactions and snapshots (and replication slots, and standbys with hot_standby_feedback). Rows deleted by transactions that committed before the horizon are removable. Here the oldest running transaction is 763, so rows deleted by 752 and 762 can go.',
+      highlight: ['autovacWorker', 'xactBuffers'],
+      packetPath: ['autovacWorker', 'xactBuffers'],
+      packetLabel: 'horizon = 763',
+      packetColor: '#fdba74',
+      cameraTarget: CAM.xact,
+      condition: '!oldSnapshot',
+      branchLabel: 'Normal',
+    },
+    {
+      id: 'v-blocked',
+      title: 'An old open transaction blocks the cleanup',
+      caption: 'A session is "idle in transaction" since XID 740: horizon = 740, nothing can be removed.',
+      explanation:
+        'A session ran BEGIN and a SELECT an hour ago and never committed. Its snapshot still treats everything after 740 as running, so the xmin horizon is 740. Rows deleted by 752 and 762 might still be visible to it, so VACUUM must keep them all. It scans the table, removes nothing, and reports the rows as "dead but not yet removable". The table keeps growing.',
+      notes: [
+        'The same happens with a forgotten replication slot, an abandoned prepared transaction, or a standby with hot_standby_feedback running a long query.',
+        'idle_in_transaction_session_timeout ends such sessions automatically.',
+      ],
+      whyItMatters: 'This is the most common reason "autovacuum runs but bloat keeps growing". Find the oldest backend_xmin and end it.',
+      condition: 'oldSnapshot',
+      branchLabel: 'Held back',
+      dba: [
+        { title: 'Who holds back the horizon', sql: "SELECT pid, state, backend_xmin, now() - xact_start AS open_for, left(query, 40)\n  FROM pg_stat_activity WHERE backend_xmin IS NOT NULL\n ORDER BY age(backend_xmin) DESC LIMIT 5;", views: ['pg_stat_activity'] },
+        { title: 'Other things that hold it back', sql: 'SELECT slot_name, xmin, catalog_xmin FROM pg_replication_slots;\nSELECT gid, prepared FROM pg_prepared_xacts;', views: ['pg_replication_slots', 'pg_prepared_xacts'] },
+      ],
+      highlight: ['autovacWorker', 'backend'],
+      packetPath: ['backend', 'autovacWorker'],
+      packetLabel: 'backend_xmin = 740',
+      packetColor: '#ff8a8a',
+      cameraTarget: CAM.autovac,
+      effects: { alert: ['backend'] },
+    },
+    {
+      id: 'v-blocked-end',
+      title: 'VACUUM finishes, but the dead rows remain',
+      caption: '"12,480 are dead but not yet removable, oldest xmin: 740".',
+      explanation:
+        'The worker ends with nothing gained: page 7 is unchanged and n_dead_tup stays at 12,480. Autovacuum will try again soon and fail again, as long as the old transaction stays open. Ending that session (pg_terminate_backend) lets the next VACUUM do its job.',
+      condition: 'oldSnapshot',
+      branchLabel: 'Held back',
+      dba: [{ title: 'The log line', sql: 'LOG:  automatic vacuum of table "appdb.public.orders": index scans: 0\n      tuples: 0 removed, 50000 remain, 12480 are dead but not yet removable\n      removable cutoff: 740, which was 23 XIDs old when operation ended' }],
+      highlight: ['sharedBuffers', 'autovacWorker'],
+      packetPath: ['autovacWorker', 'sharedBuffers'],
+      packetLabel: '0 removed',
+      packetColor: '#ff8a8a',
+      cameraTarget: CAM.page,
+      targetBlock: true,
+      effects: { zoom: { fileId: 'relHeap', pageId: 'p7-before-vacuum', lp: 2 } },
+    },
+    {
+      id: 'v-vm',
+      title: 'Skip pages the visibility map says are clean',
+      caption: 'The VM has an all-visible bit per page. Page 7 is not all-visible, so it is scanned.',
+      explanation:
+        'Instead of reading the whole table, VACUUM checks the visibility map (the _vm fork): two bits per page, all-visible and all-frozen. Pages with no changes since the last VACUUM are all-visible and can be skipped. Page 7 had a delete and a HOT update, so its bit is off and it must be scanned.',
+      notes: ['This is why a VACUUM of a big, mostly static table can be fast.', 'Every 32 KB of VM covers 1 GB of table.'],
+      condition: '!oldSnapshot',
+      branchLabel: 'Normal',
+      dba: [{ title: 'VM bits per page (pg_visibility)', sql: "CREATE EXTENSION IF NOT EXISTS pg_visibility;\nSELECT * FROM pg_visibility_map('orders') WHERE blkno = 7;", views: ['pg_visibility'] }],
+      highlight: ['autovacWorker', 'relVm'],
+      packetPath: ['autovacWorker', 'relVm', 'autovacWorker'],
+      packetLabel: 'page 7: not all-visible',
+      packetColor: '#fdba74',
+      cameraTarget: CAM.fsmVm,
+    },
+    {
+      id: 'v-prune',
+      title: 'First pass: prune page 7',
+      caption: 'lp 4 becomes a redirect to lp 5; lp 2 becomes LP_DEAD; the page is compacted.',
+      explanation:
+        'The worker reads page 7 into a small ring of buffers and prunes it. The dead HOT version at lp 4 is removed and lp 4 becomes LP_REDIRECT → 5, so the index entry for order 43 still works. The deleted order 41 at lp 2 is removed too, but its line pointer must stay as LP_DEAD because orders_pkey still points to (7,2). The remaining tuples are moved together, and the dead TID (7,2) is remembered in maintenance_work_mem.',
+      notes: [
+        'Since PG 17 dead TIDs are stored in a compact structure, and maintenance_work_mem above 1 GB is no longer wasted.',
+        'Pruning writes a WAL record, so VACUUM generates WAL too.',
+      ],
+      condition: '!oldSnapshot',
+      branchLabel: 'Normal',
+      dba: [{ title: 'Progress while it runs', sql: 'SELECT phase, heap_blks_scanned, heap_blks_total, num_dead_item_ids\n  FROM pg_stat_progress_vacuum;', views: ['pg_stat_progress_vacuum'], since: { since: 17 } }],
+      highlight: ['autovacWorker', 'sharedBuffers'],
+      packetPath: ['autovacWorker', 'sharedBuffers'],
+      packetLabel: 'prune page 7',
+      packetShape: 'cube',
+      packetColor: '#fdba74',
+      cameraTarget: CAM.page,
+      targetBlock: true,
+      effects: { buffers: { shared: 'dirty' }, zoom: { fileId: 'relHeap', pageId: 'p7-pruned', lp: 4 } },
+    },
+    {
+      id: 'v-index',
+      title: 'Clean the indexes',
+      caption: 'Every index is scanned and entries pointing to dead TIDs, like (7,2), are removed.',
+      explanation:
+        'Now the worker scans each index on orders from start to end and deletes every entry that points to one of the remembered dead TIDs, such as 41 → (7,2). This is usually the most expensive part of VACUUM, because each index is read in full.',
+      notes: [
+        'Manual VACUUM (PARALLEL n) can vacuum several indexes at once. PG 19 adds autovacuum_max_parallel_workers so autovacuum can do it too.',
+        'If there are very few dead TIDs, VACUUM may skip index cleanup and leave the line pointers LP_DEAD for next time.',
+      ],
+      verify: 'autovacuum_max_parallel_workers default and context',
+      condition: '!oldSnapshot',
+      branchLabel: 'Normal',
+      highlight: ['autovacWorker', 'relIndex'],
+      packetPath: ['autovacWorker', 'relIndex'],
+      packetLabel: 'delete 41 → (7,2)',
+      packetColor: '#fdba74',
+      cameraTarget: CAM.index,
+      effects: { zoom: null },
+    },
+    {
+      id: 'v-heap2',
+      title: 'Second pass: free the line pointers, set the VM bit',
+      caption: 'lp 2 becomes LP_UNUSED. Page 7 is all-visible; the FSM learns its free space.',
+      explanation:
+        'With no index pointing to (7,2) any more, the worker visits page 7 again and marks lp 2 LP_UNUSED, so a future insert can reuse it. Every remaining tuple is visible to everyone, so it sets PD_ALL_VISIBLE on the page and the all-visible bit in the visibility map. Finally it records the page\'s new free space in the free space map, which is how the next INSERT will find it.',
+      notes: [
+        'Tuples old enough are also frozen here (their xmin is marked as "older than everything"), which the XID Wraparound lab covers. PG 18 freezes some all-visible pages eagerly to spread that work out.',
+        'The all-visible bit lets index-only scans skip the heap for this page.',
+      ],
+      condition: '!oldSnapshot',
+      branchLabel: 'Normal',
+      highlight: ['autovacWorker', 'sharedBuffers', 'relVm', 'relFsm'],
+      packetPath: ['autovacWorker', 'relVm', 'relFsm'],
+      packetLabel: 'all-visible · 7.9 KB free',
+      packetColor: '#7fe9ae',
+      cameraTarget: CAM.fsmVm,
+      effects: { zoom: { fileId: 'relHeap', pageId: 'p7-vacuumed', lp: 2 } },
+    },
+    {
+      id: 'v-finish',
+      title: 'Update statistics, truncate empty end pages, log',
+      caption: 'n_dead_tup = 0, last_autovacuum set. The file keeps its size.',
+      explanation:
+        'At the end the worker updates pg_class (relpages, reltuples, relfrozenxid) and the table statistics (n_dead_tup = 0, last_autovacuum). If the last pages of the table are completely empty, it briefly takes an ACCESS EXCLUSIVE lock and truncates them. Otherwise the file keeps its size: the freed space is reused by future inserts and updates.',
+      notes: [
+        'To really shrink a bloated table, PG 19 adds REPACK, which rewrites the table like VACUUM FULL. Both need an ACCESS EXCLUSIVE lock while they work.',
+        'With log_autovacuum_min_duration set, the log shows: "tuples: 12480 removed, 50000 remain, 0 are dead but not yet removable".',
+      ],
+      whyItMatters: 'VACUUM keeps bloat stable; it rarely makes a table smaller. Prevent bloat by letting autovacuum run often, instead of fixing it later.',
+      condition: '!oldSnapshot',
+      branchLabel: 'Normal',
+      dba: [{ title: 'After the run', sql: "SELECT n_dead_tup, last_autovacuum, pg_size_pretty(pg_table_size('orders'))\n  FROM pg_stat_user_tables WHERE relname = 'orders';", views: ['pg_stat_user_tables'] }],
+      verify: 'Whether REPACK in PG 19 supports a CONCURRENTLY option (if so, drop the lock note)',
+      highlight: ['autovacWorker'],
+      packetPath: ['autovacWorker'],
+      packetLabel: '12,480 removed',
+      packetColor: '#7fe9ae',
+      cameraTarget: CAM.autovac,
+      effects: { counters: { deadTuples: '0' }, zoom: null },
+    },
+  ],
+}

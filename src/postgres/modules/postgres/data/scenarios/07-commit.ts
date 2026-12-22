@@ -1,0 +1,193 @@
+import type { Scenario } from '../../../../types'
+import { CAM } from './camera'
+
+/**
+ * Walkthrough 7: COMMIT of transaction 760 (the INSERT walkthrough's transaction).
+ * Branch: option `asyncCommit` (synchronous_commit = off).
+ */
+export const commitScenario: Scenario = {
+  id: 'pg-commit',
+  title: 'COMMIT: what makes a transaction durable',
+  summary:
+    'Commit the INSERT of order 44. A commit record is written and flushed to pg_wal, transaction 760 is marked committed in pg_xact, its locks are released, and the client hears "COMMIT". The data page itself is not written at all. Turn on the switch to see synchronous_commit = off.',
+  sqlExample: 'COMMIT;',
+  result: { columns: ['command tag'], rows: [['COMMIT']] },
+  initialState: {
+    buffers: { shared: 'dirty' },
+    pages: { relHeap: 'p7-insert' },
+    counters: { xid: '760 · in progress', lsn: '0/1A2C0EB0', flushLsn: '0/1A2C0000' },
+  },
+  oracle: {
+    oracle: 'COMMIT: LGWR writes the redo up to the commit, "log file sync" wait',
+    postgres: 'COMMIT: the backend flushes WAL up to its commit record (WALSync / WALWrite waits)',
+    explanation:
+      'The principle is identical: a commit is durable when its log record is on disk, and data blocks are written later. In PostgreSQL the committing backend usually does the flush itself instead of signalling a log writer. synchronous_commit = off is the equivalent of COMMIT WRITE NOWAIT / COMMIT_WAIT = NOWAIT.',
+    gotchas: ['There is no SCN. Commit order is not stored in tuples; visibility comes from pg_xact and snapshots.'],
+  },
+  steps: [
+    {
+      id: 'cm-send',
+      title: 'The client sends COMMIT',
+      caption: 'Transaction 760 has one new tuple in page 7 and WAL records in the WAL buffers.',
+      explanation:
+        'Before COMMIT, everything transaction 760 did exists only in memory: the new tuple in page 7 (dirty in shared_buffers) and its WAL records in the WAL buffers. The WAL writer may have written some of it already, but nothing guarantees it yet.',
+      highlight: ['psql', 'backend'],
+      packetPath: ['psql', 'backend'],
+      packetLabel: 'COMMIT',
+      packetColor: '#e9d8ff',
+      cameraTarget: CAM.session,
+    },
+    {
+      id: 'cm-record',
+      title: 'Write a commit record into WAL',
+      caption: 'XACT COMMIT record for 760, with the commit timestamp.',
+      explanation:
+        'The backend inserts a commit record into the WAL buffers: "transaction 760 committed at 22:55:31.204". This small record is the moment of truth: if it reaches disk, the transaction survives any crash; if not, recovery treats 760 as never committed.',
+      dba: [{ title: 'Commit timestamps (if enabled)', sql: 'SHOW track_commit_timestamp;\nSELECT pg_xact_commit_timestamp(xmin), * FROM orders WHERE order_id = 44;', settings: ['track_commit_timestamp'] }],
+      highlight: ['backend', 'walBuffers'],
+      packetPath: ['backend', 'walBuffers'],
+      packetLabel: 'COMMIT 760',
+      packetColor: '#7dd3fc',
+      cameraTarget: CAM.walBuf,
+      effects: { counters: { lsn: '0/1A2C0ED8' } },
+    },
+    {
+      id: 'cm-flush',
+      title: 'Flush WAL to pg_wal and wait for fsync',
+      caption: 'synchronous_commit = on: the backend writes and fsyncs WAL up to its commit record.',
+      explanation:
+        'The backend calls the WAL flush: everything in the WAL buffers up to the commit record\'s LSN is written to the current segment file in pg_wal and fsynced. If another backend already flushed past that point, nothing is left to do. Several sessions committing at once share one fsync (group commit).',
+      notes: [
+        'While waiting, pg_stat_activity shows wait_event WALWrite or WALSync.',
+        'This fsync is the cost of every commit. Disks with a battery- or flash-backed write cache make it fast.',
+        'commit_delay can make a backend wait a few microseconds to group more commits into one flush.',
+      ],
+      whyItMatters: 'Commit latency is mostly this fsync. Many tiny transactions in a loop are slow because each one waits for its own flush; batching them into one transaction is much faster.',
+      condition: '!asyncCommit',
+      branchLabel: 'Synchronous',
+      dba: [
+        { title: 'WAL write and sync activity', sql: "SELECT backend_type, writes, fsyncs, fsync_time\n  FROM pg_stat_io WHERE object = 'wal';", views: ['pg_stat_io'], since: { since: 18 } },
+        { title: 'Test your disk', sql: '# shell: how fast can this disk fsync?\npg_test_fsync -f /var/lib/postgresql/19/main/pg_wal/fsync_test', settings: ['wal_sync_method'] },
+      ],
+      highlight: ['walBuffers', 'walFiles', 'backend'],
+      packetPath: ['walBuffers', 'walFiles'],
+      packetLabel: 'write + fsync to 0/1A2C0ED8',
+      packetColor: '#7dd3fc',
+      cameraTarget: CAM.walPath,
+      effects: { counters: { flushLsn: '0/1A2C0ED8' } },
+    },
+    {
+      id: 'cm-async',
+      title: 'synchronous_commit = off: no waiting for the flush',
+      caption: 'COMMIT continues at once. The WAL writer flushes within a few hundred milliseconds.',
+      explanation:
+        'With synchronous_commit = off, the backend does not wait for the flush. The commit is marked done immediately, and the WAL writer flushes the WAL shortly afterwards (it wakes every wal_writer_delay, 200 ms by default). If the server crashes in that short window, the most recent commits are lost, but the database stays consistent: they simply never happened.',
+      notes: [
+        'The worst case is about three times wal_writer_delay of lost commits.',
+        'It can be set per transaction: SET LOCAL synchronous_commit = off; for data you can afford to lose, such as logs or counters.',
+      ],
+      whyItMatters: 'A safe way to speed up high-volume, low-value writes, unlike fsync = off, which can corrupt the whole cluster after a crash.',
+      condition: 'asyncCommit',
+      branchLabel: 'Asynchronous',
+      dba: [{ title: 'Only for this transaction', sql: 'BEGIN;\nSET LOCAL synchronous_commit = off;\nINSERT INTO click_log ...;\nCOMMIT;', settings: ['synchronous_commit', 'wal_writer_delay'] }],
+      highlight: ['backend', 'walBuffers'],
+      packetPath: ['backend'],
+      packetLabel: 'no wait',
+      packetColor: '#fde68a',
+      cameraTarget: CAM.walBuf,
+    },
+    {
+      id: 'cm-clog',
+      title: 'Mark 760 committed in pg_xact',
+      caption: 'Two bits in the pg_xact buffers change from "in progress" to "committed".',
+      explanation:
+        'The backend sets transaction 760\'s two status bits in pg_xact to "committed". This page of pg_xact lives in the pg_xact buffers in shared memory and is written to the pg_xact directory later. From now on, anyone who checks 760 learns it committed.',
+      notes: [
+        'With synchronous_commit = off, the pg_xact page also records the commit\'s LSN, so it is never written to disk before that WAL is flushed.',
+        'PG 17 made the pg_xact cache size configurable with transaction_buffers.',
+      ],
+      dba: [{ title: 'Status of a transaction', sql: "SELECT pg_xact_status('760');  -- committed", since: { since: 13 } }],
+      highlight: ['backend', 'xactBuffers'],
+      packetPath: ['backend', 'xactBuffers'],
+      packetLabel: '760 → committed',
+      packetColor: '#7fe9ae',
+      cameraTarget: CAM.xact,
+      effects: { counters: { xid: '760 · committed' } },
+    },
+    {
+      id: 'cm-release',
+      title: 'Become visible and release the locks',
+      caption: '760 leaves the list of running transactions; its locks are released.',
+      explanation:
+        'The backend removes transaction 760 from the shared list of running transactions (the proc array). Snapshots taken from now on see 760 as finished, so they see order 44. Then the ROW EXCLUSIVE lock on orders and the lock on XID 760 are released, waking anyone who waited for them.',
+      notes: ['Snapshots taken earlier, for example by a REPEATABLE READ transaction, still treat 760 as running and keep not seeing order 44.'],
+      highlight: ['backend', 'lockTable'],
+      packetPath: ['backend', 'lockTable'],
+      packetLabel: 'release locks',
+      packetColor: '#8cc2ff',
+      cameraTarget: CAM.lockTable,
+    },
+    {
+      id: 'cm-reply',
+      title: '"COMMIT" goes back to the client',
+      caption: 'The transaction is durable (or, with synchronous_commit = off, about to be).',
+      explanation: 'The backend replies "COMMIT" and ReadyForQuery. The session is idle again, with no open transaction.',
+      highlight: ['backend', 'psql'],
+      packetPath: ['backend', 'psql'],
+      packetLabel: 'COMMIT',
+      packetColor: '#7fe9ae',
+      cameraTarget: CAM.result,
+      showResult: true,
+    },
+    {
+      id: 'cm-walwriter',
+      title: 'The WAL writer catches up',
+      caption: 'Within wal_writer_delay the WAL writer flushes the commit record.',
+      explanation: 'The WAL writer wakes up, finds unflushed WAL, writes and fsyncs it. Only now is the commit durable. Until this moment a crash would have lost it.',
+      condition: 'asyncCommit',
+      branchLabel: 'Asynchronous',
+      highlight: ['walwriter', 'walBuffers', 'walFiles'],
+      packetPath: ['walBuffers', 'walwriter', 'walFiles'],
+      packetLabel: 'flush to 0/1A2C0ED8',
+      packetColor: '#7dd3fc',
+      cameraTarget: CAM.walwriter,
+      effects: { counters: { flushLsn: '0/1A2C0ED8' } },
+    },
+    {
+      id: 'cm-page',
+      title: 'Page 7 was not touched by COMMIT',
+      caption: 'Still dirty in shared_buffers, still no hint bit. The checkpointer writes it later.',
+      explanation:
+        'COMMIT never writes data pages. Page 7 is exactly as the INSERT left it, and still dirty in shared_buffers. The background writer or the next checkpoint writes it to the data file later. If the server crashed before that, recovery would rebuild it from WAL.',
+      whyItMatters: 'This is why WAL makes commits fast: one sequential write of a small record instead of random writes to every changed page.',
+      highlight: ['sharedBuffers', 'relHeap'],
+      packetPath: ['sharedBuffers'],
+      packetLabel: 'page 7 still dirty',
+      packetShape: 'cube',
+      packetColor: '#ff3b4e',
+      cameraTarget: CAM.page,
+      targetBlock: true,
+      effects: { zoom: { fileId: 'relHeap', pageId: 'p7-commit', lp: 6 } },
+    },
+    {
+      id: 'cm-hint',
+      title: 'The first reader sets the hint bit',
+      caption: 'A later SELECT checks pg_xact for 760, then sets HEAP_XMIN_COMMITTED on the tuple.',
+      explanation:
+        'The next query that reads tuple 6 sees xmin 760 without a hint bit, so it asks pg_xact: committed. It then sets HEAP_XMIN_COMMITTED in the tuple header, so later readers do not need to ask again. That small change dirties the page even though the query was only reading.',
+      notes: ['If data checksums are on, the first hint-bit change after a checkpoint also writes a full-page image to WAL.'],
+      oracle: {
+        oracle: 'Delayed block cleanout',
+        postgres: 'Hint bits set by the first reader',
+        explanation: 'The same trick: commit does not revisit the changed blocks, and the next reader tidies them up.',
+      },
+      highlight: ['sharedBuffers', 'xactBuffers'],
+      packetPath: ['xactBuffers', 'sharedBuffers'],
+      packetLabel: 'HEAP_XMIN_COMMITTED',
+      packetColor: '#7fe9ae',
+      cameraTarget: CAM.page,
+      targetBlock: true,
+      effects: { zoom: { fileId: 'relHeap', pageId: 'p7-hinted', lp: 6 } },
+    },
+  ],
+}

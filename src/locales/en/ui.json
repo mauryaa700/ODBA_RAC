@@ -1295,7 +1295,8 @@
     "nextStep": "Next step (→)",
     "reset": "Reset",
     "resetScenario": "Reset scenario",
-    "speed": "Speed"
+    "speed": "Speed",
+    "postgres": "PostgreSQL"
   },
   "app": {
     "skipToStepDetails": "Skip to step details"

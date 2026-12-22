@@ -14,6 +14,7 @@ const TABS: { to: string; label: string }[] = [
   { to: '/troubleshoot', get label() { return tr('topBar.troubleshoot') } },
   { to: '/dataguard', get label() { return tr('topBar.dataGuard') } },
   { to: '/rac', label: 'RAC' },
+  { to: '/postgres', get label() { return tr('topBar.postgres') } },
 ]
 const PAGES: { to: string; label: string }[] = [
   { to: '/learning-path', get label() { return tr('topBar.learningPath') } },

@@ -1295,7 +1295,8 @@
     "nextStep": "अगला step (→)",
     "reset": "रीसेट",
     "resetScenario": "Scenario रीसेट करें",
-    "speed": "गति"
+    "speed": "गति",
+    "postgres": "PostgreSQL"
   },
   "app": {
     "skipToStepDetails": "Step details पर जाएँ"
