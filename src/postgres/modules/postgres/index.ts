@@ -22,7 +22,7 @@ export const postgresModule: ModulePack = {
   title: 'PostgreSQL Architecture Explorer',
   shortName: 'PostgreSQL',
   hashPrefix: '/postgres',
-  pages: ['explorer', 'labs', 'learning-path', 'glossary'],
+  pages: ['explorer', 'labs', 'troubleshoot', 'learning-path', 'glossary'],
   labs: [mvccInfo, bloatInfo, wrapInfo, lockInfo, walInfo],
 
   components,

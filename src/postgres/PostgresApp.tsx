@@ -20,6 +20,7 @@ const Scene = lazy(() => import('./components/3d/Scene'))
 const Diagram2D = lazy(() => import('./components/2d/Diagram2D'))
 const LearningPathPage = lazy(() => import('./components/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage })))
 const GlossaryPage = lazy(() => import('./components/pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })))
+const TroubleshootPage = lazy(() => import('./components/cases/TroubleshootPage').then((m) => ({ default: m.TroubleshootPage })))
 const LabsPage = lazy(() => import('./components/labs/LabsPage').then((m) => ({ default: m.LabsPage })))
 const PageInspector = lazy(() => import('./components/ui/PageInspector').then((m) => ({ default: m.PageInspector })))
 
@@ -49,6 +50,7 @@ export default function PostgresApp() {
         {view === 'learning-path' && <LearningPathPage />}
         {view === 'glossary' && <GlossaryPage />}
         {view === 'labs' && <LabsPage />}
+        {view === 'troubleshoot' && <TroubleshootPage />}
       </Suspense>
       {/* The explorer stays mounted (hidden) on other pages so the 3D scene isn't rebuilt. */}
       <div
@@ -125,6 +127,7 @@ function useRouteSync() {
   const navigate = useNavigate()
   const view = useExplorerStore((s) => s.view)
   const labId = useExplorerStore((s) => s.labId)
+  const caseId = useExplorerStore((s) => s.caseId)
 
   // URL → store
   useEffect(() => {
@@ -132,6 +135,8 @@ function useRouteSync() {
     const st = useExplorerStore.getState()
     if (r.view === 'labs') {
       if (st.view !== 'labs' || st.labId !== r.sub) st.openLab(r.sub)
+    } else if (r.view === 'troubleshoot') {
+      if (st.view !== 'troubleshoot' || st.caseId !== r.sub) st.openCase(r.sub)
     } else if (r.view !== st.view) st.setView(r.view)
   }, [pathname])
 
@@ -139,9 +144,9 @@ function useRouteSync() {
   useEffect(() => {
     // Read the store directly: the URL → store effect above may have just changed it.
     const st = useExplorerStore.getState()
-    const want = pathFor(st.view, st.view === 'labs' ? st.labId : null)
+    const want = pathFor(st.view, st.view === 'labs' ? st.labId : st.view === 'troubleshoot' ? st.caseId : null)
     if (want !== window.location.hash.replace(/^#/, '')) navigate(want)
-  }, [view, labId])
+  }, [view, labId, caseId])
 
   // The section's own colour theme (see html.pg-theme in index.css).
   useEffect(() => {

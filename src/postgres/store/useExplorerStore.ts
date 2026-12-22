@@ -40,6 +40,8 @@ interface ExplorerState {
   view: View
   /** Open lab on the Labs page (null = the list of labs). */
   labId: string | null
+  /** Open case on the Troubleshoot page (null = the list of cases). */
+  caseId: string | null
   /** SQL typed in the playground (shown instead of the scenario's example). */
   customSql: string | null
   /** Quiz panel open for the current scenario. */
@@ -72,6 +74,7 @@ interface ExplorerState {
   resetCamera: () => void
   setView: (view: View) => void
   openLab: (id: string | null) => void
+  openCase: (id: string | null) => void
   /** Go to the explorer and open a scenario, optionally with switches set, custom SQL and autoplay. */
   openScenario: (id: string, opts?: { options?: Partial<SimulationOptions>; sql?: string | null; play?: boolean }) => void
   setQuizOpen: (open: boolean) => void
@@ -196,6 +199,7 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
   cameraRequest: null,
   view: 'home',
   labId: initialRoute.view === 'labs' ? initialRoute.sub : null,
+  caseId: initialRoute.view === 'troubleshoot' ? initialRoute.sub : null,
   customSql: null,
   quizOpen: false,
   hintId: null,
@@ -290,6 +294,7 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
 
   setView: (view) => set({ view, isPlaying: false }),
   openLab: (id) => set({ view: 'labs', labId: id, isPlaying: false }),
+  openCase: (id) => set({ view: 'troubleshoot', caseId: id, isPlaying: false }),
 
   openScenario: (id, opts) => {
     set({

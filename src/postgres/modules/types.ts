@@ -20,7 +20,7 @@ import type {
 export type ModuleId = 'oracle' | 'postgres'
 
 /** Pages a module can show in the top bar. */
-export type ModuleView = 'explorer' | 'learning-path' | 'compare' | 'glossary' | 'labs'
+export type ModuleView = 'explorer' | 'learning-path' | 'compare' | 'glossary' | 'labs' | 'troubleshoot'
 
 export interface LayerLabelDef {
   position: Vec3
