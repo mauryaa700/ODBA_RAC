@@ -25,7 +25,7 @@ export function PgTopBar() {
   const { pages, scenarios } = useModule()
 
   return (
-    <header className="z-10 flex flex-wrap items-center gap-3 border-b border-white/10 bg-surface/70 px-4 py-1.5 backdrop-blur">
+    <header className="z-10 flex flex-wrap items-center gap-3 border-b border-sky-400/25 bg-sky-500/[0.06] px-4 py-1.5 backdrop-blur">
       <button
         type="button"
         onClick={() => setView('home')}

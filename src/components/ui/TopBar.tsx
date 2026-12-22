@@ -14,7 +14,6 @@ const TABS: { to: string; label: string }[] = [
   { to: '/troubleshoot', get label() { return tr('topBar.troubleshoot') } },
   { to: '/dataguard', get label() { return tr('topBar.dataGuard') } },
   { to: '/rac', label: 'RAC' },
-  { to: '/postgres', get label() { return tr('topBar.postgres') } },
 ]
 const PAGES: { to: string; label: string }[] = [
   { to: '/learning-path', get label() { return tr('topBar.learningPath') } },
@@ -48,13 +47,35 @@ export function TopBar() {
         <span className="text-sm font-bold tracking-wide whitespace-nowrap text-white">{tr('topBar.oracleArchitectureExplorer')}</span>
       </Link>
 
-      <nav className="scroll-thin flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-sky-400/25 bg-sky-500/[0.06] p-0.5" aria-label={tr('topBar.modes')}>
+      {/* Two products, two clearly separated groups: Oracle's tabs, then the PostgreSQL section. */}
+      <nav
+        className={`scroll-thin flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border p-0.5 pl-2 transition ${
+          view === 'postgres' ? 'border-white/10 bg-white/[0.02]' : 'border-rose-400/40 bg-rose-500/[0.07]'
+        }`}
+        aria-label={tr('topBar.oracleSection')}
+      >
+        <span className="mr-1 text-[11px] font-extrabold uppercase tracking-wider text-rose-300" aria-hidden="true">
+          {tr('topBar.oracleSection')}
+        </span>
         {TABS.map((n) => (
           <NavLink key={n.to} to={n.to} className={tabClass}>
             {n.label}
           </NavLink>
         ))}
       </nav>
+      <NavLink
+        to="/postgres"
+        className={({ isActive }) =>
+          `flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[13px] font-extrabold tracking-wide transition ${
+            isActive
+              ? 'border-sky-300/70 bg-sky-500/30 text-white shadow-[0_0_14px_rgba(56,189,248,0.35)]'
+              : 'border-sky-400/50 bg-sky-500/[0.1] text-sky-100 hover:bg-sky-500/20'
+          }`
+        }
+      >
+        <img src="./favicon-postgres.svg" alt="" width={18} height={18} className="h-4.5 w-4.5" />
+        {tr('topBar.postgres')}
+      </NavLink>
       <nav className="scroll-thin flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03] p-0.5" aria-label={tr('topBar.pages')}>
         {PAGES.map((n) => (
           <NavLink key={n.to} to={n.to} className={tabClass}>

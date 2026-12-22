@@ -1296,7 +1296,8 @@
     "reset": "Reset",
     "resetScenario": "Reset scenario",
     "speed": "Speed",
-    "postgres": "PostgreSQL"
+    "postgres": "PostgreSQL",
+    "oracleSection": "Oracle"
   },
   "app": {
     "skipToStepDetails": "Skip to step details"

@@ -1296,7 +1296,8 @@
     "reset": "रीसेट",
     "resetScenario": "Scenario रीसेट करें",
     "speed": "गति",
-    "postgres": "PostgreSQL"
+    "postgres": "PostgreSQL",
+    "oracleSection": "Oracle"
   },
   "app": {
     "skipToStepDetails": "Step details पर जाएँ"
