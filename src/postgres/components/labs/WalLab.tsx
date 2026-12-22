@@ -210,7 +210,7 @@ export function WalLab() {
   const safe = safeWalSize(s)
 
   return (
-    <LabShell title={walInfo.title} intro={walIntro} oracle={walOracle} since={walInfo.since} actions={btn('reset')}>
+    <LabShell quizId="wal" title={walInfo.title} intro={walIntro} oracle={walOracle} since={walInfo.since} actions={btn('reset')}>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4">
           <Panel title={walControls.settingsTitle}>

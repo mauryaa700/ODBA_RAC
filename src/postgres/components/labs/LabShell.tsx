@@ -4,6 +4,8 @@ import { useExplorerStore } from '../../store/useExplorerStore'
 import { OracleBridgePanel } from '../ui/OracleBridgePanel'
 import { VersionBadge } from '../ui/VersionBadge'
 import { UI } from '../../modules/postgres/data/ui'
+import { LabQuiz } from './LabQuiz'
+import { GlossaryText } from '../ui/GlossaryText'
 
 /** Page frame shared by every lab: back link, title, intro, the Oracle bridge, then the lab. */
 export function LabShell({
@@ -15,6 +17,7 @@ export function LabShell({
   children,
   onBack,
   backLabel,
+  quizId,
 }: {
   title: string
   intro: string
@@ -25,6 +28,8 @@ export function LabShell({
   /** Defaults to going back to the list of labs. */
   onBack?: () => void
   backLabel?: string
+  /** Shows the lab's "Check yourself" quiz under the lab. */
+  quizId?: string
 }) {
   const openLab = useExplorerStore((s) => s.openLab)
   return (
@@ -38,13 +43,20 @@ export function LabShell({
           {since && <VersionBadge tag={since} />}
           <div className="ml-auto flex gap-2">{actions}</div>
         </div>
-        <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-slate-300">{intro}</p>
+        <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-slate-300">
+          <GlossaryText text={intro} />
+        </p>
         {oracle && (
           <div className="mt-4 max-w-4xl">
             <OracleBridgePanel bridge={oracle} />
           </div>
         )}
         <div className="mt-6">{children}</div>
+        {quizId && (
+          <div className="mt-6 max-w-3xl">
+            <LabQuiz labId={quizId} />
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,3 +1,6 @@
+import { caseById } from '../../modules/postgres/data/cases'
+import { readBest } from '../cases/bestScores'
+import { labDone } from '../labs/LabQuiz'
 import { useState } from 'react'
 import { useModule } from '../../modules/useModule'
 import { OracleBridgePanel } from '../ui/OracleBridgePanel'
@@ -19,6 +22,8 @@ export function LearningPathPage() {
   const openScenario = useExplorerStore((s) => s.openScenario)
   const setQuizOpen = useExplorerStore((s) => s.setQuizOpen)
   const openLab = useExplorerStore((s) => s.openLab)
+  const openCase = useExplorerStore((s) => s.openCase)
+  const bestCase = readBest()
 
   const all = learningPath.flatMap((l) => l.scenarioIds)
   const isMastered = (id: string) => !!completed[id] && (quizBest[id] ?? 0) >= PASS_SCORE
@@ -135,6 +140,7 @@ export function LearningPathPage() {
                   {level.labIds.map((id) => {
                     const lab = labs.find((l) => l.id === id)
                     if (!lab) return null
+                    const done = labDone(id)
                     return (
                       <li key={id}>
                         <button
@@ -144,7 +150,31 @@ export function LearningPathPage() {
                         >
                           <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-200">{UI.path.lab}</span>
                           <span className="min-w-0 flex-1">{lab.title}</span>
+                          {done && <span className="text-xs text-emerald-300">✓ {UI.path.labDone}</span>}
                           <span className="text-sky-300" aria-hidden="true">→</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {level.caseIds && level.caseIds.length > 0 && (
+                <ul className="mt-3 space-y-2">
+                  {level.caseIds.map((id) => {
+                    const c = caseById[id]
+                    if (!c) return null
+                    const b = bestCase[id]
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          onClick={() => openCase(id)}
+                          className="flex w-full items-center gap-2 rounded-lg border border-dashed border-amber-400/40 bg-amber-500/[0.05] p-3 text-left text-sm text-slate-100 hover:bg-amber-500/10"
+                        >
+                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200">{UI.path.case}</span>
+                          <span className="min-w-0 flex-1">{c.title}</span>
+                          {b !== undefined && <span className={`text-xs ${b >= 70 ? 'text-emerald-300' : 'text-slate-400'}`}>{b >= 70 ? '✓ ' : ''}{UI.path.caseBest(b)}</span>}
+                          <span className="text-amber-300" aria-hidden="true">→</span>
                         </button>
                       </li>
                     )

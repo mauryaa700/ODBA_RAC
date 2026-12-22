@@ -81,6 +81,8 @@ export interface LearningLevel {
   scenarioIds: string[]
   /** Hands-on labs that belong to this level (PostgreSQL). */
   labIds?: string[]
+  /** Troubleshooting cases that practise this level (PostgreSQL). */
+  caseIds?: string[]
   /** Shown when the level's content arrives in a later release. */
   comingSoon?: string
 }

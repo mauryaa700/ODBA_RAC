@@ -39,7 +39,8 @@ export function NarrationControls() {
         className={`${btn} ${n.enabled ? 'border-sky-400/50 bg-sky-500/20 text-sky-100' : ''}`}
       >
         <SpeakerIcon />
-        <span className="hidden lg:inline">{tr('narration.voiceOver')}</span>
+        <span className="hidden 2xl:inline">{tr('narration.voiceOver')}</span>
+        <span className="sr-only 2xl:hidden">{tr('narration.voiceOver')}</span>
       </button>
       {n.enabled && (
         <>

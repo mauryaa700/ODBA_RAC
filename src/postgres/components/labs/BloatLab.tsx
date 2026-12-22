@@ -223,7 +223,7 @@ export function BloatLab() {
   const holdMinute = holdEntry ? holdEntry.minute : null
 
   return (
-    <LabShell
+    <LabShell quizId="bloat"
       title={bloatInfo.title}
       intro={bloatIntro}
       oracle={bloatOracle}

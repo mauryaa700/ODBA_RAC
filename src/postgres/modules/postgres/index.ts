@@ -1,3 +1,4 @@
+import { labs } from './data/labs'
 import type { ModulePack } from '../types'
 import { componentById, components, connections } from './data/components'
 import { glossary } from './data/glossary'
@@ -7,11 +8,6 @@ import { learningPath, PASS_SCORE } from './data/learningPath'
 import { forkHelp, INFOMASK_BITS, INFOMASK_HELP, pageFieldHelp, pages8k, tupleFieldHelp } from './data/page'
 import { quizzes } from './data/quizzes'
 import { optionsUsedBy, resolveSteps, scenarioById, scenarios } from './data/scenarios'
-import { bloatInfo } from './data/labs/bloat'
-import { mvccInfo } from './data/labs/mvcc'
-import { wrapInfo } from './data/labs/wraparound'
-import { lockInfo } from './data/labs/locks'
-import { walInfo } from './data/labs/wal'
 import { classifySql, PLAYGROUND_EXAMPLES } from './sqlParser'
 
 const quizCount = Object.values(quizzes).reduce((n, q) => n + q.length, 0)
@@ -22,8 +18,8 @@ export const postgresModule: ModulePack = {
   title: 'PostgreSQL Architecture Explorer',
   shortName: 'PostgreSQL',
   hashPrefix: '/postgres',
-  pages: ['explorer', 'labs', 'troubleshoot', 'learning-path', 'glossary'],
-  labs: [mvccInfo, bloatInfo, wrapInfo, lockInfo, walInfo],
+  pages: ['explorer', 'labs', 'troubleshoot', 'learning-path', 'compare', 'glossary'],
+  labs,
 
   components,
   componentById,
