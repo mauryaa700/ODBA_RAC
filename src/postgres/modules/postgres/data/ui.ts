@@ -17,6 +17,7 @@ export const UI = {
     explorer: '3D Explorer',
     learningPath: 'Learning path',
     labs: 'Labs',
+    troubleshoot: 'Troubleshoot',
     glossary: 'Glossary',
     scenario: 'Walkthrough',
     prev: 'Prev',

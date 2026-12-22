@@ -11,6 +11,7 @@ const NAV: { view: View; label: string }[] = [
   { view: 'explorer', label: UI.topBar.explorer },
   { view: 'learning-path', label: UI.topBar.learningPath },
   { view: 'labs', label: UI.topBar.labs },
+  { view: 'troubleshoot', label: UI.topBar.troubleshoot },
   { view: 'glossary', label: UI.topBar.glossary },
 ]
 
@@ -24,7 +25,7 @@ export function PgTopBar() {
   const stepIndex = useExplorerStore((s) => s.stepIndex)
   const speed = useExplorerStore((s) => s.speed)
   const view = useExplorerStore((s) => s.view)
-  const { setScenario, play, pause, prev, next, reset, setSpeed, goToStep, setView, openLab } = useExplorerStore.getState()
+  const { setScenario, play, pause, prev, next, reset, setSpeed, goToStep, setView, openLab, openCase } = useExplorerStore.getState()
   const { pages, scenarios } = useModule()
   // The app's top bar renders an empty slot while the PostgreSQL section is open.
   const [slot, setSlot] = useState<HTMLElement | null>(null)
@@ -38,7 +39,7 @@ export function PgTopBar() {
           <button
             key={n.view}
             type="button"
-            onClick={() => (n.view === 'labs' ? openLab(null) : setView(n.view))}
+            onClick={() => (n.view === 'labs' ? openLab(null) : n.view === 'troubleshoot' ? openCase(null) : setView(n.view))}
             aria-current={view === n.view ? 'page' : undefined}
             className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition ${
               view === n.view ? 'bg-sky-500/25 text-sky-100' : 'text-slate-300 hover:bg-white/10 hover:text-slate-100'

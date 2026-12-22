@@ -13,6 +13,8 @@ export function LabShell({
   since,
   actions,
   children,
+  onBack,
+  backLabel,
 }: {
   title: string
   intro: string
@@ -20,13 +22,16 @@ export function LabShell({
   since?: VersionTag
   actions?: ReactNode
   children: ReactNode
+  /** Defaults to going back to the list of labs. */
+  onBack?: () => void
+  backLabel?: string
 }) {
   const openLab = useExplorerStore((s) => s.openLab)
   return (
     <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
-        <button type="button" onClick={() => openLab(null)} className="text-xs text-sky-300 hover:text-sky-200">
-          {UI.labs.back}
+        <button type="button" onClick={onBack ?? (() => openLab(null))} className="text-xs text-sky-300 hover:text-sky-200">
+          {backLabel ?? UI.labs.back}
         </button>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
