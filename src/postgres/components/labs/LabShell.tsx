@@ -140,3 +140,69 @@ export function MonitorTable({ title, sql, columns, rows }: { title: string; sql
     </div>
   )
 }
+
+/** One headline number. */
+export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'warn' | 'bad' }) {
+  return (
+    <div className={`rounded-lg border p-3 ${tone === 'bad' ? 'border-rose-400/50 bg-rose-500/10' : tone === 'warn' ? 'border-amber-400/50 bg-amber-500/10' : 'border-white/10 bg-black/20'}`}>
+      <div className="text-[11px] uppercase tracking-wider text-slate-400">{label}</div>
+      <div className="mt-0.5 font-mono text-xl font-semibold text-white">{value}</div>
+      {sub && <div className="text-[11px] text-slate-400">{sub}</div>}
+    </div>
+  )
+}
+
+/** SVG path for a bar with 4px rounded top corners, anchored to the baseline. */
+export function roundedTop(x: number, y: number, w: number, h: number) {
+  const r = Math.min(4, w / 2, h)
+  return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`
+}
+
+export type ButtonTone = 'sky' | 'amber' | 'rose'
+const TONES: Record<ButtonTone, string> = {
+  sky: 'border-sky-400/40 text-sky-100 hover:bg-sky-400/15',
+  amber: 'border-amber-400/40 text-amber-100 hover:bg-amber-400/15',
+  rose: 'border-rose-400/40 text-rose-100 hover:bg-rose-400/15',
+}
+
+/** A lab action button; the SQL shows as its tooltip. */
+export function LabButton({ label, title, onClick, disabled, tone = 'sky', badge }: { label: string; title?: string; onClick: () => void; disabled?: boolean; tone?: ButtonTone; badge?: ReactNode }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      title={title}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${TONES[tone]}`}
+    >
+      {label}
+      {badge}
+    </button>
+  )
+}
+
+/** The SQL behind the last action and what it did. */
+export function LastAction({ sql, explain }: { sql?: string; explain: string }) {
+  return (
+    <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3" aria-live="polite">
+      {sql && <pre className="whitespace-pre-wrap font-mono text-[12px] text-sky-200">{sql}</pre>}
+      <p className="mt-1 text-[13px] text-slate-300">{explain}</p>
+    </div>
+  )
+}
+
+/** A scrolling server log, newest first. */
+export function ServerLog({ lines, empty }: { lines: { key: string; when: string; text: string; tone?: 'muted' | 'warn' | 'bad' | 'good' }[]; empty: string }) {
+  if (lines.length === 0) return <p className="text-sm text-slate-400">{empty}</p>
+  const tone = { muted: 'text-slate-500', warn: 'text-amber-200', bad: 'text-rose-200', good: 'text-emerald-200' }
+  return (
+    <ul className="scroll-thin max-h-72 space-y-1.5 overflow-y-auto font-mono text-[11px] leading-snug">
+      {lines.map((l) => (
+        <li key={l.key} className={`whitespace-pre-wrap ${l.tone ? tone[l.tone] : 'text-slate-200'}`}>
+          <span className="text-slate-500">[{l.when}] </span>
+          {l.text}
+        </li>
+      ))}
+    </ul>
+  )
+}

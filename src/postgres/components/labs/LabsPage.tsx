@@ -5,12 +5,14 @@ import { OracleBridgePanel } from '../ui/OracleBridgePanel'
 import { VersionBadge } from '../ui/VersionBadge'
 import { BloatLab } from './BloatLab'
 import { MvccLab } from './MvccLab'
+import { WraparoundLab } from './WraparoundLab'
 import { UI } from '../../modules/postgres/data/ui'
 
 /** Each lab id maps to its screen. Texts come from the module's data files. */
 const LAB_SCREENS: Record<string, () => React.JSX.Element> = {
   mvcc: MvccLab,
   bloat: BloatLab,
+  wraparound: WraparoundLab,
 }
 
 /** The Labs page: a card per lab, or the open lab (#/postgres/labs/<id>). */
